@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>🎁 랜덤 보물상자</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+  height: 100vh;
+  margin: 0;
+}
+
+h1 { margin-top: 30px; }
+
+#boxes {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 15px;
+  max-width: 600px;
+  margin: 40px auto;
+}
+
+.box {
+  background: gold;
+  padding: 20px;
+  border-radius: 15px;
+  cursor: pointer;
+  font-size: 18px;
+  box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+}
+
+.box:hover {
+  transform: scale(1.05);
+}
+
+#result {
+  font-size: 28px;
+  margin-top: 30px;
+  font-weight: bold;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<h1>🎁 보물상자를 골라주세요!</h1>
+
+<div id="boxes"></div>
+
+<div id="result"></div>
+
+<canvas id="fireworks"></canvas>
+
+<script>
+// 🎀 상품 구성
+const prizes = [
+  "💄 명품 립스틱",
+  "👜 미니백",
+  "🌸 고급 향수",
+  "💍 심플 반지",
+  "🧴 바디케어 세트",
+  "🕯 감성 캔들",
+  "🎧 예쁜 이어폰",
+  "🍰 디저트 쿠폰",
+  "💋 뽀뽀권",
+  "💥 꽝"
+];
+
+// 섞기
+prizes.sort(() => Math.random() - 0.5);
+
+// 상자 생성
+const boxContainer = document.getElementById("boxes");
+for (let i = 0; i < 10; i++) {
+  const div = document.createElement("div");
+  div.className = "box";
+  div.innerText = "🎁 상자";
+  div.onclick = () => openBox(i, div);
+  boxContainer.appendChild(div);
+}
+
+// 상자 열기
+function openBox(index, element) {
+  if (element.classList.contains("opened")) return;
+  element.classList.add("opened");
+  element.innerText = prizes[index];
+  document.getElementById("result").innerText =
+    "🎉 축하해요! " + prizes[index];
+  fireworks();
+}
+
+// 🎆 폭죽 효과
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+function fireworks() {
+  let particles = [];
+  for (let i = 0; i < 150; i++) {
+    particles.push({
+      x: canvas.width / 2,
+      y: canvas.height / 2,
+      vx: (Math.random() - 0.5) * 10,
+      vy: (Math.random() - 0.5) * 10,
+      life: 60
+    });
+  }
+
+  function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p => {
+      ctx.fillStyle = "rgba(255,255,255,0.8)";
+      ctx.fillRect(p.x, p.y, 3, 3);
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life--;
+    });
+    particles = particles.filter(p => p.life > 0);
+    if (particles.length > 0) requestAnimationFrame(animate);
+  }
+  animate();
+}
+</script>
+
+</body>
+</html>
